@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    container_name: fastapi_multidb_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
