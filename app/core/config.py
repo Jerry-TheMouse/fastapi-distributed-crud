@@ -1,25 +1,18 @@
 import os
 from dotenv import load_dotenv
 
-# Load .env file
 load_dotenv()
 
+APP_ENV = os.getenv("APP_ENV", "local")
 
-def get_env(name: str, default: str | None = None) -> str | None:
-    """Read environment variable."""
-    return os.getenv(name, default)
+API_KEY = os.getenv("API_KEY", "supersecret")
+API_KEY_ENABLED = os.getenv("API_KEY_ENABLED", "false").lower() == "true"
 
+POSTGRES_URL = os.getenv("POSTGRES_URL")
+TIDB_URL = os.getenv("TIDB_URL")
+MONGO_URL = os.getenv("MONGO_URL")
+REDIS_URL = os.getenv("REDIS_URL")
 
-APP_ENV = get_env("APP_ENV", "local")
-
-API_KEY = get_env("API_KEY", "")
-API_KEY_ENABLED = get_env("API_KEY_ENABLED", "false").lower() == "true"
-
-POSTGRES_URL = get_env("POSTGRES_URL")
-TIDB_URL = get_env("TIDB_URL")
-MONGO_URL = get_env("MONGO_URL")
-REDIS_URL = get_env("REDIS_URL")
-
-NEO4J_URI = get_env("NEO4J_URI")
-NEO4J_USER = get_env("NEO4J_USER")
-NEO4J_PASSWORD = get_env("NEO4J_PASSWORD")
+NEO4J_URI = os.getenv("NEO4J_URI")
+NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")

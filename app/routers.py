@@ -1,106 +1,78 @@
-from fastapi import APIRouter, HTTPException
-from uuid import UUID
-
-from app.core.response import success, error
-from app.schemas import StudentCreate, ItemCreate, ClaimCreate, NotificationCreate
-
-from app import services
+from fastapi import APIRouter
+from app.schemas import (
+    CustomerCreate,
+    MenuItemCreate,
+    OrderCreate,
+    DeliveryUpdate,
+    OrderStatusCreate,
+)
+from app.services import (
+    create_customer,
+    get_customers,
+    create_menu_item,
+    get_menu_items,
+    create_order,
+    get_orders,
+    set_delivery_status,
+    get_delivery_status,
+    create_order_status,
+    get_order_status,
+)
+from app.core.response import success
 
 router = APIRouter()
 
 
-# ---------- Students (Postgres) ----------
-@router.post("/users")
-def create_user(payload: StudentCreate):
-    try:
-        data = services.add_student(payload.name, payload.email)
-        return success(data)
-    except Exception as e:
-        return error(str(e))
+# -------- Customers --------
+@router.post("/customers")
+def create_customer_route(data: CustomerCreate):
+    return success(create_customer(data))
 
 
-@router.get("/users")
-def list_users():
-    return success(services.get_students())
+@router.get("/customers")
+def get_customers_route():
+    return success(get_customers())
 
 
-@router.get("/users/{id}")
-def get_user(id: UUID):
-    student = services.get_one_student(id)
-    if not student:
-        return error("User not found")
-    return success(student)
+# -------- Menu --------
+@router.post("/menu")
+def create_menu_route(data: MenuItemCreate):
+    return success(create_menu_item(data))
 
 
-@router.delete("/users/{id}")
-def delete_user(id: UUID):
-    ok = services.remove_student(id)
-    if not ok:
-        return error("User not found")
-    return success({"deleted": True})
+@router.get("/menu")
+def get_menu_route():
+    return success(get_menu_items())
 
 
-# ---------- Items (MongoDB) ----------
-@router.post("/posts")
-def create_post(payload: ItemCreate):
-    # "posts" endpoint name kept to match your required endpoints
-    data = services.add_item(payload.title, payload.description, payload.location_found)
-    return success(data)
+# -------- Orders --------
+@router.post("/orders")
+def create_order_route(data: OrderCreate):
+    return success(create_order(data))
 
 
-@router.get("/posts")
-def list_posts():
-    return success(services.get_items())
+@router.get("/orders")
+def get_orders_route():
+    return success(get_orders())
 
 
-@router.get("/posts/{id}")
-def get_post(id: UUID):
-    item = services.get_one_item(id)
-    if not item:
-        return error("Post not found")
-    return success(item)
+# -------- Delivery Status (Redis) --------
+@router.post("/orders/{order_id}/delivery")
+def set_delivery(order_id: str, data: DeliveryUpdate):
+    return success(set_delivery_status(order_id, data.status))
 
 
-# ---------- Claims (Neo4j) ----------
-@router.post("/follows")
-def create_follow(payload: ClaimCreate):
-    # Using endpoint name "/follows" but meaning: student claims an item
-    services.claim_item(payload.student_id, payload.item_id)
-    return success({"claimed": True})
+@router.get("/orders/{order_id}/delivery")
+def get_delivery(order_id: str):
+    return success(get_delivery_status(order_id))
 
 
-@router.get("/users/{id}/followers")
-def followers(id: UUID):
-    # "followers" endpoint name kept; meaning: list items this user claimed? (but requirement says followers)
-    # We'll interpret it as: list of item claimers is required, so we map user id -> returns "not supported" for now.
-    return error("This endpoint is reserved. Use GET /posts/{id}/claimers instead.")
+# -------- Order Status (Neo4j) --------
+@router.post("/order-status")
+def create_status(data: OrderStatusCreate):
+    return success(create_order_status(data))
 
 
-@router.get("/posts/{id}/claimers")
-def post_claimers(id: UUID):
-    claimers = services.get_item_claimers(id)
-    return success({"claimers": claimers})
-
-
-# ---------- Likes (Redis) ----------
-@router.post("/posts/{id}/like")
-def like_post(id: UUID):
-    count = services.like(id)
-    return success({"likes": count})
-
-
-@router.get("/posts/{id}/likes")
-def get_likes(id: UUID):
-    return success({"likes": services.likes_count(id)})
-
-
-# ---------- Notifications (TiDB) ----------
-@router.post("/notifications")
-def create_notification(payload: NotificationCreate):
-    data = services.add_notification(payload.message)
-    return success(data)
-
-
-@router.get("/notifications")
-def list_notifications():
-    return success(services.get_notifications())
+@router.get("/orders/{order_id}/status")
+def get_status(order_id: str):
+    return success(get_order_status(order_id))
